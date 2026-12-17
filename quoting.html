@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090b">
+    <meta name="description" content="Upload a 3D model and configure a print quote with ZaXis.">
+    <title>Print quote — ZaXis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/st1.css">
+    <link rel="stylesheet" href="css/quote.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="topline">
+        <span>ZaXis <i>®</i></span>
+        <span class="topline-center">3D PRINTING · GELDERLAND, NL</span>
+        <span class="availability"><i></i> AVAILABLE FOR SELECT PROJECTS</span>
+    </div>
+
+    <header class="site-header">
+        <a class="wordmark build-target" href="index.html#top" aria-label="ZaXis home">za<span>xis</span></a>
+        <nav aria-label="Main navigation">
+            <a class="build-target" href="index.html#work">WORK</a>
+            <a class="build-target" href="quoting.html" aria-current="page">QUOTE</a>
+            <a class="build-target" href="mail.html">CONTACT <span>↗</span></a>
+        </nav>
+    </header>
+
+    <main class="quote-main" id="top">
+        <section class="quote-heading" aria-labelledby="quote-title">
+            <div>
+                <p class="quote-overline build-target">MODEL TO OBJECT / ONLINE QUOTE</p>
+                <h1 class="quote-title build-target" id="quote-title">PRINT<br><span>QUOTE.</span></h1>
+            </div>
+            <p class="quote-intro build-target">Upload your model, choose the details, and get an instant starting estimate.</p>
+        </section>
+
+        <div class="quote-grid">
+            <section class="model-column" aria-label="Upload and model information">
+                <label class="upload-zone build-target" id="upload-zone" for="model-file">
+                    <input id="model-file" type="file" accept=".3mf,.gcode,.stl,.obj,.gltf,.glb,.ply,.step,.stp,.amf,.3ds,.dae">
+                    <span class="upload-index">01</span>
+                    <span class="upload-icon" aria-hidden="true">
+                        <b>+</b>
+                        <i></i>
+                    </span>
+                    <span class="upload-copy">
+                        <strong id="upload-title">DROP YOUR 3D MODEL HERE</strong>
+                        <small id="upload-detail">or browse · G-code, 3MF, STL, OBJ, GLB, STEP</small>
+                    </span>
+                    <span class="upload-action" aria-hidden="true">BROWSE ↗</span>
+                </label>
+
+                <div class="model-meta build-target" aria-label="Model details">
+                    <div><span>FILE</span><strong id="file-name">No file selected</strong></div>
+                    <div><span>SIZE</span><strong id="file-size">—</strong></div>
+                    <div><span>STATUS</span><strong id="file-status" class="status-ready">WAITING</strong></div>
+                </div>
+
+                <div class="model-preview build-target" aria-label="Model preview placeholder">
+                    <div class="preview-grid"></div>
+                    <span class="preview-cross preview-cross-a">+</span>
+                    <span class="preview-cross preview-cross-b">+</span>
+                    <div class="preview-canvas" id="preview-canvas" role="img" aria-label="Interactive 3D model preview"></div>
+                    <span class="preview-loading" id="preview-loading">AWAITING MODEL</span>
+                    <span class="preview-label">DRAG TO ROTATE / SCROLL TO ZOOM</span>
+                </div>
+            </section>
+
+            <form class="quote-panel build-target" id="quote-form">
+                <div class="quote-panel-heading">
+                    <span>02 / PRINT SETTINGS</span>
+                    <span>ESTIMATE CONFIGURATION</span>
+                </div>
+
+                <fieldset class="option-section">
+                    <legend>MATERIAL</legend>
+                    <div class="segmented material-options">
+                        <label><input type="radio" name="material" value="pla" checked><span>PLA<small>MATT / EVERYDAY</small></span></label>
+                        <label><input type="radio" name="material" value="petg" disabled><span>PETG<small>UNAVAILABLE</small></span></label>
+                        <label><input type="radio" name="material" value="asa" disabled><span>ASA<small>UNAVAILABLE</small></span></label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="option-section">
+                    <legend>COLOR</legend>
+                    <div class="color-options">
+                        <label><input type="radio" name="color" value="natural" checked><span class="swatch swatch-natural"></span><small>NATURAL</small></label>
+                        <label><input type="radio" name="color" value="black"><span class="swatch swatch-black"></span><small>BLACK</small></label>
+                        <label><input type="radio" name="color" value="white"><span class="swatch swatch-white"></span><small>WHITE</small></label>
+                        <label><input type="radio" name="color" value="green"><span class="swatch swatch-green"></span><small>GREEN</small></label>
+                        <label><input type="radio" name="color" value="custom"><span class="swatch swatch-custom"></span><small>CUSTOM</small></label>
+                    </div>
+                </fieldset>
+
+                <div class="settings-row">
+                    <label class="number-field" for="quantity">
+                        <span>QUANTITY</span>
+                        <div class="stepper">
+                            <button type="button" data-step="-1" aria-label="Decrease quantity">−</button>
+                            <input id="quantity" name="quantity" type="number" min="1" max="100" value="1">
+                            <button type="button" data-step="1" aria-label="Increase quantity">+</button>
+                        </div>
+                    </label>
+
+                    <label class="number-field" for="weight">
+                        <span>FILAMENT <b id="filament-source">MANUAL</b></span>
+                        <div class="unit-input"><input id="weight" name="weight" type="number" min="1" max="5000" value="100"><b>g</b></div>
+                    </label>
+                </div>
+
+                <div class="settings-row">
+                    <label class="select-field" for="quality">
+                        <span>LAYER QUALITY</span>
+                        <select id="quality" name="quality">
+                            <option value="0.20">Standard · 0.20 mm</option>
+                            <option value="0.12">Fine · 0.12 mm</option>
+                            <option value="0.28">Draft · 0.28 mm</option>
+                        </select>
+                    </label>
+
+                    <label class="select-field" for="infill">
+                        <span>INFILL</span>
+                        <select id="infill" name="infill">
+                            <option value="15">15% · Light</option>
+                            <option value="25" selected>25% · Standard</option>
+                            <option value="50">50% · Strong</option>
+                            <option value="100">100% · Solid</option>
+                        </select>
+                    </label>
+                </div>
+
+                <fieldset class="option-section finish-section">
+                    <legend>FINISH</legend>
+                    <div class="segmented finish-options">
+                        <label><input type="radio" name="finish" value="standard" checked><span>STANDARD</span></label>
+                        <label><input type="radio" name="finish" value="sanded"><span>SANDED <small>+€8</small></span></label>
+                        <label><input type="radio" name="finish" value="painted"><span>PAINTED <small>+€18</small></span></label>
+                    </div>
+                </fieldset>
+
+                <div class="estimate">
+                    <div class="estimate-label"><span>ESTIMATED TOTAL</span><small>Excl. shipping</small></div>
+                    <div class="estimate-price"><small>€</small><strong id="estimate-price">5.00</strong></div>
+                    <div class="estimate-breakdown">
+                        <span id="estimate-detail">1 × Standard PLA · 25% infill</span>
+                        <span id="estimate-lead">EST. 3–5 DAYS</span>
+                    </div>
+                </div>
+
+                <a class="request-button" id="request-button" href="mail.html?subject=3D%20printing%20quote">
+                    <span>REQUEST THIS QUOTE</span><b>↗</b>
+                </a>
+                <p class="quote-disclaimer">This is an instant estimate. Final pricing may change after the model is checked.</p>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <span>© ZaXis STUDIO 2026</span>
+        <span>MADE WITH CARE IN GELDERLAND, NL</span>
+        <a href="index.html#top">BACK TO HOME ↑</a>
+    </footer>
+
+    <div class="build-status" aria-live="polite">
+        <span class="status-pip"></span><span class="status-text">INITIALIZING SWARM</span><span class="status-count">00 / 14</span>
+    </div>
+    <div class="agent-layer" aria-hidden="true"></div>
+    <script src="js/agentic-build.js"></script>
+    <script src="js/quote.js"></script>
+    <script type="module" src="js/quote-preview.js"></script>
+</body>
+</html>

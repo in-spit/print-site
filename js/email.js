@@ -15,10 +15,24 @@ const allowedModelExtensions = new Set([
 ]);
 const modelFileInput = contactForm.elements.model_file;
 const projectName = new URLSearchParams(window.location.search).get("project");
+const quoteSubject = new URLSearchParams(window.location.search).get("subject");
+const quoteDetails = new URLSearchParams(window.location.search).get("details");
+const quoteEstimate = new URLSearchParams(window.location.search).get("estimate");
 
 if (projectName) {
     contactForm.elements.subject.value = "3D printing quote";
     contactForm.elements.message.value = `Project: ${projectName.slice(0, 100)}\n\n`;
+}
+
+if (quoteSubject === "3D printing quote") {
+    contactForm.elements.subject.value = "3D printing quote";
+    const quoteLines = [
+        quoteDetails ? `Quote details: ${quoteDetails}` : "",
+        quoteEstimate ? `Estimated total: ${quoteEstimate}` : "",
+        "",
+        "Please tell me a little more about the model..."
+    ].filter(Boolean);
+    contactForm.elements.message.value = quoteLines.join("\n");
 }
 
 modelFileInput.addEventListener("change", () => {
