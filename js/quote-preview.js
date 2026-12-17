@@ -41,6 +41,14 @@ let pitch = -0.12;
 let distance = 7;
 let dragging = false;
 let previousPointer = null;
+let activePreviewColor = "#c9c0a7";
+
+const previewColorMap = {
+    natural: "#c9c0a7",
+    black: "#17181a",
+    white: "#e7e5df",
+    green: "#176b29"
+};
 
 function resize() {
     const width = container.clientWidth;
@@ -67,7 +75,7 @@ function clearModel() {
 
 function setModel(object) {
     clearModel();
-    modelRoot.add(object);
+    applyPreviewMaterial(object);
 
     object.updateMatrixWorld(true);
     const bounds = new THREE.Box3().setFromObject(object);
@@ -78,9 +86,11 @@ function setModel(object) {
     const longest = Math.max(size.x, size.y, size.z);
     const scale = 4.2 / longest;
 
-    object.position.sub(center);
-    object.scale.setScalar(scale);
-    object.updateMatrixWorld(true);
+    const modelFrame = new THREE.Group();
+    modelFrame.add(object);
+    modelFrame.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
+    modelFrame.scale.setScalar(scale);
+    modelRoot.add(modelFrame);
 
     grid.position.y = bounds.min.y * scale - center.y * scale - 0.12;
     distance = Math.max(5, longest * scale * 1.8);
@@ -94,7 +104,7 @@ function applyPreviewMaterial(object) {
         if (!item.isMesh) return;
         if (!item.geometry.attributes.normal) item.geometry.computeVertexNormals();
         item.material = new THREE.MeshStandardMaterial({
-            color: 0x8ea58a,
+            color: activePreviewColor,
             roughness: 0.42,
             metalness: 0.08,
             side: THREE.DoubleSide
@@ -143,7 +153,6 @@ async function previewFile(file) {
             return;
         }
 
-        if (["obj", "gltf", "glb"].includes(extension)) applyPreviewMaterial(object);
         setModel(object);
     } catch (error) {
         loadingLabel.textContent = "PREVIEW UNAVAILABLE";
@@ -185,6 +194,14 @@ container.addEventListener("wheel", (event) => {
 
 window.addEventListener("quote:file-selected", (event) => {
     previewFile(event.detail.file);
+});
+
+window.addEventListener("quote:color-selected", (event) => {
+    activePreviewColor = event.detail.color;
+    modelRoot.traverse((item) => {
+        if (!item.isMesh) return;
+        item.material?.color?.set(activePreviewColor);
+    });
 });
 
 function animate() {

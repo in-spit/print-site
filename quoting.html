@@ -100,7 +100,12 @@
                         <label><input type="radio" name="color" value="black"><span class="swatch swatch-black"></span><small>BLACK</small></label>
                         <label><input type="radio" name="color" value="white"><span class="swatch swatch-white"></span><small>WHITE</small></label>
                         <label><input type="radio" name="color" value="green"><span class="swatch swatch-green"></span><small>GREEN</small></label>
-                        <label><input type="radio" name="color" value="custom"><span class="swatch swatch-custom"></span><small>CUSTOM</small></label>
+                        <label class="custom-color-option"><input type="radio" name="color" value="custom"><span class="swatch swatch-custom"></span><small>CUSTOM</small></label>
+                    </div>
+                    <div class="custom-color-picker" id="custom-color-picker" hidden>
+                        <label for="custom-color">CUSTOM COLOR</label>
+                        <input id="custom-color" name="custom_color" type="color" value="#9d75c7">
+                        <span id="custom-color-value">#9D75C7</span>
                     </div>
                 </fieldset>
 
@@ -147,6 +152,16 @@
                         <label><input type="radio" name="finish" value="standard" checked><span>STANDARD</span></label>
                         <label><input type="radio" name="finish" value="sanded"><span>SANDED <small>+€8</small></span></label>
                         <label><input type="radio" name="finish" value="painted"><span>PAINTED <small>+€18</small></span></label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="option-section supports-section">
+                    <legend>SUPPORTS</legend>
+                    <div class="segmented supports-options">
+                        <label><input type="radio" name="supports" value="none" checked><span>NONE<small>NO SUPPORT COST</small></span></label>
+                        <label><input type="radio" name="supports" value="light"><span>LIGHT<small>+10% WEIGHT / TIME</small></span></label>
+                        <label><input type="radio" name="supports" value="standard"><span>STANDARD<small>+20% WEIGHT / TIME</small></span></label>
+                        <label><input type="radio" name="supports" value="heavy"><span>HEAVY<small>+35% WEIGHT / TIME</small></span></label>
                     </div>
                 </fieldset>
 

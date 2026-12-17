@@ -12,6 +12,9 @@
     const estimateLead = document.querySelector("#estimate-lead");
     const requestButton = document.querySelector("#request-button");
     const filamentSource = document.querySelector("#filament-source");
+    const customColorPicker = document.querySelector("#custom-color-picker");
+    const customColorInput = document.querySelector("#custom-color");
+    const customColorValue = document.querySelector("#custom-color-value");
     let detectedPrintTimeHours = null;
     let geometryVolumeMm3 = null;
     let detectedSource = "MANUAL";
@@ -19,6 +22,33 @@
     const allowedExtensions = new Set([
         "3mf", "gcode", "stl", "obj", "gltf", "glb", "ply", "step", "stp", "amf", "3ds", "dae"
     ]);
+
+    const previewColorMap = {
+        natural: "#c9c0a7",
+        black: "#17181a",
+        white: "#e7e5df",
+        green: "#176b29"
+    };
+
+    function selectedColorLabel() {
+        const color = form.elements.color.value;
+        if (color === "custom") return "CUSTOM " + customColorInput.value.toUpperCase();
+        return color.toUpperCase();
+    }
+
+    function updateSelectedColor() {
+        const color = form.elements.color.value;
+        const hex = color === "custom" ? customColorInput.value : previewColorMap[color];
+        customColorPicker.hidden = color !== "custom";
+        customColorValue.textContent = customColorInput.value.toUpperCase();
+        window.dispatchEvent(new CustomEvent("quote:color-selected", { detail: { color: hex } }));
+        updateEstimate();
+    }
+
+    form.querySelectorAll('input[name="color"]').forEach((input) => {
+        input.addEventListener("change", updateSelectedColor);
+    });
+    customColorInput.addEventListener("input", updateSelectedColor);
 
     function formatSize(bytes) {
         if (bytes < 1024) return bytes + " B";
@@ -279,6 +309,7 @@
         const infill = Number(document.querySelector("#infill").value);
         const material = form.elements.material.value;
         const finish = form.elements.finish.value;
+        const supports = form.elements.supports.value;
         const quality = Number(document.querySelector("#quality").value);
 
         let weight = Math.min(5000, Math.max(1, Number(document.querySelector("#weight").value) || 1));
@@ -293,25 +324,41 @@
             detectedPrintTimeHours = effectiveVolume / 108000 * qualityFactor;
         }
 
-        const printHours = detectedPrintTimeHours || weight / 20 + 0.5;
+        const basePrintHours = detectedPrintTimeHours || weight / 20 + 0.5;
+        const supportPercentages = {
+            none: { weight: 0, time: 0 },
+            light: { weight: 0.10, time: 0.10 },
+            standard: { weight: 0.20, time: 0.20 },
+            heavy: { weight: 0.35, time: 0.35 }
+        };
+        const support = supportPercentages[supports];
+        const supportWeight = Math.round(weight * support.weight);
+        const supportTime = basePrintHours * support.time;
+        const totalWeight = weight + supportWeight;
+        const printHours = basePrintHours + supportTime;
         const finishPrice = finish === "sanded" ? 8 : finish === "painted" ? 18 : 0;
+        const supportCost = (supportWeight * 0.03) + (supportTime * 0.05);
 
         const perItem = Math.max(
             5,
-            (weight * 0.03) + (printHours * 0.05) + finishPrice
+            (totalWeight * 0.03) + (printHours * 0.05) + finishPrice
         );
         const total = perItem * quantity;
 
         estimatePrice.textContent = total.toFixed(2);
-        estimateDetail.textContent = quantity + " × " + weight + " g " + material.toUpperCase() + " · " + formatDuration(printHours);
+        estimateDetail.textContent = quantity + " × " + totalWeight + " g " + material.toUpperCase()
+            + " · SUPPORTS +" + (supportCost * quantity).toFixed(2) + "€";
         estimateLead.textContent = "EST. " + (quantity > 10 ? "10–14" : quantity > 3 ? "5–8" : "3–5") + " DAYS";
 
         const summary = [
             "Material: " + material.toUpperCase(),
             "Quantity: " + quantity,
-            "Weight: " + weight + " g",
+            "Weight: " + totalWeight + " g",
             "Infill: " + infill + "%",
             "Print time: " + formatDuration(printHours),
+            "Color: " + selectedColorLabel(),
+            "Supports: " + supports,
+            "Support cost: €" + (supportCost * quantity).toFixed(2),
             "Filament source: " + detectedSource,
             "Finish: " + finish
         ].join(" | ");
